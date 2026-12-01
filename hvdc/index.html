@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HVDC: how it works, and what is still open</title>
+<meta name="description" content="A technical explainer of high-voltage direct current transmission (LCC, VSC-MMC, DC breakers) and its open problems: the DC transformer, meshed-grid protection, and 800 V DC for data centres.">
+<meta name="author" content="Duarte Monteiro">
+<meta property="og:type" content="article">
+<meta property="og:title" content="HVDC: how it works, and what is still open">
+<meta property="og:description" content="Interactive, technical, no history lesson. Converters, faults, and where DC goes next.">
+<meta property="og:url" content="https://dmonteiro.pt/hvdc/">
+<meta property="og:image" content="https://dmonteiro.pt/hvdc/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/stix-two-text-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/sofia-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23F7F8F7'/%3E%3Cpath d='M7 11h18' stroke='%23C5362C' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M7 21h18' stroke='%231C5DA6' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="hvdc.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/lines/":"./vendor/lines/"}}</script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<div class="wrap">
+
+<p class="top"><span><a href="/">dmonteiro.pt</a> / hvdc</span><span>Duarte Monteiro, November 2026</span></p>
+
+<header class="lead">
+  <h1>HVDC</h1>
+  <div>
+    <p class="dek">How high-voltage direct current transmission works, and which parts of it are still unsolved.</p>
+    <nav class="toc" aria-label="Contents">
+      <div>
+        <p>Part I, how it works</p>
+        <ol>
+          <li><a href="#s1"><b>1</b>The link</a></li>
+          <li><a href="#s2"><b>2</b>Why distance favours DC</a></li>
+          <li><a href="#s3"><b>3</b>Two converters</a></li>
+          <li><a href="#s4"><b>4</b>Configurations and reversal</a></li>
+          <li><a href="#s5"><b>5</b>Why DC faults are hard</a></li>
+        </ol>
+      </div>
+      <div>
+        <p>Part II, what is still open</p>
+        <ol>
+          <li><a href="#s6"><b>6</b>The open list</a></li>
+          <li><a href="#s7"><b>7</b>The meshed grid</a></li>
+          <li><a href="#s8"><b>8</b>DC is growing downward</a></li>
+          <li><a href="#s9"><b>9</b>Bets</a></li>
+        </ol>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<figure class="fig" id="fig-link" style="--ar:2.25;--arm:1.5">
+  <div class="sheet">
+    <div class="stage"><canvas role="img" aria-label="Three AC phases enter a rectifier, two DC poles at plus and minus 525 kV cross to an inverter, and three AC phases leave at a different frequency."></canvas><div class="labels" aria-hidden="true"></div></div>
+    <div class="panel">
+      <label class="ctl"><span>Power</span><input type="range" min="0" max="100" value="100"><output>100 %</output></label>
+      <dl class="plate">
+        <div><dt>Power</dt><dd data-r="P">2,000 MW</dd></div>
+        <div><dt>Voltage</dt><dd>±525 kV</dd></div>
+        <div><dt>Current</dt><dd data-r="I">1,905 A</dd></div>
+        <div><dt>Line loss</dt><dd data-r="L">34.8 MW</dd></div>
+        <div><dt>Frequency</dt><dd>0 Hz</dd></div>
+      </dl>
+    </div>
+  </div>
+  <figcaption><b>Fig. 1</b>A 2 GW bipole over 700 km of cable. Every figure on this page is drawn to the same two rules. Height is voltage. Colour is conductor:
+    <span class="key" style="color:var(--l1)"></span>L1 <span class="key" style="color:var(--l2)"></span>L2 <span class="key" style="color:var(--l3)"></span>L3,
+    <span class="key" style="color:var(--pos)"></span>positive pole, <span class="key" style="color:var(--neg)"></span>negative pole, <span class="key" style="color:var(--earth)"></span>metallic return.
+    The far grid runs at its own frequency and the link does not care. The tilt of the poles is the resistive drop, exaggerated 8×.</figcaption>
+</figure>
+
+<div class="part"><span>Part I</span><h2>How it works</h2></div>
+
+<section class="prose">
+  <h3 id="s1"><span class="n">1</span>The link</h3>
+  <p>An HVDC link rectifies AC at one end, moves the power as direct current, and inverts it back to AC at the other. Four properties follow from taking frequency out of the line, and they are the whole reason the technology exists.</p>
+  <ul>
+    <li><strong>The line has no reactance to fight and no charging current to feed.</strong> A DC cable carries real power along its full length, at its full thermal rating.</li>
+    <li><strong>The two AC systems do not have to be synchronous.</strong> They can run at different frequencies, or at the same frequency with no fixed phase relationship.</li>
+    <li><strong>Power flow is a setpoint.</strong> In an AC network power divides according to impedances and angles. On a DC link the converters decide how many megawatts cross and in which direction, and can change it in tens of milliseconds.</li>
+    <li><strong>The link adds almost no short-circuit power</strong> to the grids it joins. In planning, that is sometimes worth as much as the energy it carries.</li>
+  </ul>
+  <p>The price is two converter stations, each costing hundreds of millions and losing about 1 % of what passes through it. DC wins when the line is long enough for its savings to cover them: roughly 600 to 800 km overhead, 50 to 100 km under water.</p>
+
+  <h3 id="s2"><span class="n">2</span>Why distance favours DC</h3>
+  <p>An AC cable is a capacitor that is charged and discharged every half-cycle. The charging current grows with length and uses the same copper as the power you are trying to send:</p>
+  <p class="eq"><i>I</i><sub>c</sub> = <i>ωCUℓ</i></p>
+  <p>For a 220 kV submarine cable that is about 7.6 A for every kilometre, against a rating near 1,000 A.</p>
+</section>
+
+<figure class="fig" id="fig-charge">
+  <div class="sheet">
+    <div class="plot"><div class="pl"></div></div>
+    <div class="panel plain">
+      <label class="ctl"><span>Cable length</span><input type="range" min="0" max="300" value="150"><output>150 km</output></label>
+      <p class="status"></p>
+    </div>
+  </div>
+  <figcaption><b>Fig. 2</b>Share of a cable’s thermal rating left for real power. AC: 220 kV, 0.19 µF/km, 1,000 A, compensated at both ends, which is the best case. The economic crossover comes well before the curve reaches zero.</figcaption>
+</figure>
+
+<section class="prose">
+  <aside class="note"><b>Corona.</b> DC corona is not AC corona. Ions of one sign drift away from each conductor and fill the gap between the poles with space charge, which reshapes the field at ground level. The positive pole dominates radio and audible noise. This, as much as clearance, sizes the geometry of a bipole.</aside>
+  <p>Overhead lines have little capacitance, so their limit is a different one. AC transfer follows <i>P</i> = <i>U</i><sub>1</sub><i>U</i><sub>2</sub> sin <i>δ</i> / <i>X</i>: the longer the line, the larger <i>X</i>, and the closer the angle gets to instability. Long AC lines need series capacitors and substations along the way. A DC line needs neither. It uses two conductor bundles where AC uses three, a narrower corridor, has no skin effect, and at ±800 kV loses about 3 % per 1,000 km.</p>
+
+  <h3 id="s3"><span class="n">3</span>Two converters</h3>
+  <p>Almost everything that distinguishes one HVDC scheme from another comes from the switch inside the converter. There are two.</p>
+
+  <h4>Line-commutated (LCC): the thyristor</h4>
+  <p>A thyristor can be turned on by its gate but not off. It stops conducting only when the AC grid drives its current to zero, which happens when the next valve in the bridge is fired and takes over. The grid does the commutation, hence the name.</p>
+  <p>The only control is when to fire: the delay angle <i>α</i> after the natural commutation point.</p>
+  <p class="eq"><i>U</i><sub>d</sub> = 1.35 <i>U</i><sub>LL</sub> cos <i>α</i> − (3/π) <i>X</i><sub>c</sub> <i>I</i><sub>d</sub></p>
+  <p>Below 90° the bridge is a rectifier. Above 90° the average voltage goes negative while the current still flows the same way, so power runs from DC to AC: an inverter. The valves fix the direction of current. To reverse power, an LCC link reverses the polarity of the line.</p>
+</section>
+
+<figure class="fig" id="fig-lcc">
+  <div class="sheet">
+    <div class="plot"><div class="pl"></div></div>
+    <div class="panel plain">
+      <label class="ctl"><span>Firing angle <i>α</i></span><input type="range" min="5" max="165" value="15"><output>15°</output></label>
+      <p class="status"></p>
+    </div>
+  </div>
+  <figcaption><b>Fig. 3</b>Six-pulse bridge. Thin lines: the three phase voltages. Heavy lines: the potential of each DC terminal, red for the one fed by the upper valves, blue for the lower. The band between them is the DC voltage, plotted again underneath with its mean. Commutation overlap is ignored.</figcaption>
+</figure>
+
+<section class="prose">
+  <aside class="note"><b>Control.</b> The rectifier regulates current through <i>α</i>; the inverter holds voltage by keeping its extinction angle <i>γ</i> constant. Modulating the current order within tens of milliseconds damps oscillations in the AC grid, so the link doubles as a stability actuator.</aside>
+  <p>The consequences are all in that waveform.</p>
+  <ul>
+    <li>Delaying the firing delays the current, so an LCC always absorbs reactive power: about half the active power it transfers. Filter and capacitor yards take up most of the site.</li>
+    <li>It needs a strong grid to commutate against. A voltage dip at the inverter can leave the outgoing valve without time to recover, the commutation fails, and the DC side is briefly short-circuited.</li>
+    <li>It cannot energise a dead grid.</li>
+    <li>In exchange it is the cheapest converter per megawatt, loses about 0.7 % per station, and scales further than anything else: ±1,100 kV and 12 GW over 3,300 km.</li>
+  </ul>
+
+  <h4>Voltage-source (VSC): the IGBT, in a modular multilevel converter</h4>
+  <p>An IGBT turns off as well as on. The modular multilevel converter uses that sparingly. Each arm is a string of several hundred submodules, and each submodule is a capacitor at about 2 kV with two IGBTs that either insert it into the arm or bypass it.</p>
+  <p>Across one phase, the inserted submodules in the upper and lower arm always add up to <i>N</i>, which holds the DC voltage. How the <i>N</i> are split between the two arms sets the voltage of the AC terminal between them. Shift the split up and down and the terminal traces a staircase of <i>N</i> + 1 levels.</p>
+</section>
+
+<figure class="fig" id="fig-mmc" style="--ar:1.75;--arm:1.2">
+  <div class="sheet">
+    <div class="stage"><canvas role="img" aria-label="Three converter legs. In each, tall blocks are inserted submodules and flat ones are bypassed. The junction between upper and lower arm moves up and down in steps and traces a staircase sine wave."></canvas><div class="labels" aria-hidden="true"></div></div>
+    <div class="panel tight">
+      <label class="ctl"><span>Submodules per arm</span><input type="range" min="0" max="8" value="3" data-k="n"><output>8</output></label>
+      <label class="ctl"><span>AC amplitude</span><input type="range" min="20" max="100" value="90" data-k="m"><output>90 %</output></label>
+      <dl class="plate">
+        <div><dt>Levels</dt><dd data-r="lv">9</dd></div>
+        <div><dt>Step</dt><dd data-r="st">131 kV</dd></div>
+        <div><dt>Distortion</dt><dd data-r="thd">–</dd></div>
+      </dl>
+    </div>
+  </div>
+  <figcaption><b>Fig. 4</b>One converter, three phases, slowed down about 300 times. A tall block is an inserted submodule holding one capacitor voltage; a flat one is bypassed. The junction between the arms is the AC terminal. Real converters at ±525 kV use several hundred submodules per arm; at that count the staircase is a sine and needs no filter.</figcaption>
+</figure>
+
+<section class="prose">
+  <p>The result is a voltage source whose amplitude and phase are free. Active and reactive power are controlled independently. The converter can feed a weak grid, an offshore wind farm with no grid at all, or a blackout. Polarity never changes: a VSC reverses power by reversing current.</p>
+  <p>It costs more silicon and about 1 % loss per station, and it does not yet reach LCC ratings: ±525 kV and 2 GW in cable schemes, ±800 kV and 5 GW at the receiving end of a hybrid overhead scheme in China. Its real weakness is the DC fault, which is section 5.</p>
+
+  <h3 id="s4"><span class="n">4</span>Configurations and reversal</h3>
+  <p>Three arrangements cover almost every scheme.</p>
+  <ul>
+    <li><strong>Symmetric monopole.</strong> One converter between a positive and a negative pole. Simple, and usual for VSC links around a gigawatt. Lose anything and you lose everything.</li>
+    <li><strong>Bipole.</strong> Two converters per station, each between neutral and one pole. In balance the neutral carries nothing. Lose a pole and the other keeps half the power, returning through a dedicated metallic conductor. Continuous return through the earth is practically ruled out: it corrodes buried metal and rarely gets a permit.</li>
+    <li><strong>Back-to-back.</strong> Both converters in one building and no line, to tie two asynchronous grids.</li>
+  </ul>
+</section>
+
+<figure class="fig" id="fig-rev" style="--ar:2.25;--arm:1.5">
+  <div class="sheet">
+    <div class="stage"><canvas role="img" aria-label="The same bipole. Reversing power swaps the polarity of the conductors with an LCC, and reverses the current with a VSC."></canvas><div class="labels" aria-hidden="true"></div></div>
+    <div class="panel">
+      <span class="seg" role="radiogroup" aria-label="Converter type">
+        <label><input type="radio" name="conv" value="lcc" checked><span>LCC</span></label>
+        <label><input type="radio" name="conv" value="vsc"><span>VSC</span></label>
+      </span>
+      <button class="btn" data-a="rev">Reverse power</button>
+      <button class="btn" data-a="trip" aria-pressed="false">Trip pole 2</button>
+      <p class="status"></p>
+    </div>
+  </div>
+  <figcaption><b>Fig. 5</b>The bipole of Fig. 1. Reverse the power with each converter type, then trip a pole.</figcaption>
+</figure>
+
+<section class="prose">
+  <p>That difference in how power reverses decided two things.</p>
+  <p>Extruded XLPE insulation traps space charge. Flip the polarity and the trapped charge adds to the new field, and the cable breaks down. So LCC links stayed on mass-impregnated paper cable, and XLPE became the standard only once VSC fixed the polarity.</p>
+  <p>And a multi-terminal system, with more than two converters on one DC circuit, is natural with VSC: every terminal shares one polarity and reverses its own current. With LCC a single terminal cannot reverse alone.</p>
+
+  <h3 id="s5"><span class="n">5</span>Why DC faults are hard</h3>
+  <p>An AC breaker never really interrupts current. It parts its contacts, waits for the current to pass through zero, at most 10 ms away at 50 Hz, and stops the arc from restriking. Direct current has no zero. And a DC line is a small inductance, so a fault current rises at <i>U</i>/<i>L</i>: with 525 kV across 150 mH that is 3.5 kA every millisecond, into IGBTs that tolerate about twice their rated current.</p>
+  <p>An LCC handles this by itself. Its control drives the rectifier into inversion and de-energises the line within tens of milliseconds; on an overhead line the air recovers and the link restarts a few hundred milliseconds later.</p>
+  <p>A half-bridge VSC cannot. When its IGBTs block, their antiparallel diodes remain, and through them the AC grid feeds the fault like an uncontrolled rectifier. Only the AC breaker can stop it, two or three cycles later, and it takes the whole DC side down. For a point-to-point link that is acceptable, because the link was lost anyway. For a grid it is not.</p>
+  <p>There are two fixes. Full-bridge submodules can insert their capacitors against the fault and block it, at the price of twice the semiconductors in each one and higher losses. Or a DC circuit breaker.</p>
+</section>
+
+<figure class="fig" id="fig-brk">
+  <div class="sheet">
+    <div class="plot"><div class="pl"></div></div>
+    <div class="panel plain">
+      <label class="ctl"><span>Time</span><input type="range" min="-1" max="12" step="0.05" value="-1"><output>−1.0 ms</output></label>
+      <button class="btn" data-a="play">Play</button>
+      <p class="status"></p>
+    </div>
+  </div>
+  <figcaption><b>Fig. 6</b>A hybrid DC breaker. Top: its three parallel paths, with the one carrying current in red. Bottom: the current, for 525 kV, a 150 mH reactor and arresters clamping at 1.5 times the line voltage. The grey curve is an AC fault current, which reaches zero on its own.</figcaption>
+</figure>
+
+<section class="prose">
+  <p>The principle was shown in 2012 with a design for 320 kV, and hybrid breakers have been in service at 500 kV in China since 2020. The device works. What it costs, and how a network of them decides which ones should open, belongs to Part II.</p>
+</section>
+
+<div class="part"><span>Part II</span><h2>What is still open</h2></div>
+
+<section class="prose">
+  <p>The trunk of this tree is explored and paid for. LCC has been mature for fifty years and VSC-MMC is catalogue engineering. If the problem is moving a few gigawatts from A to B, it is a question of money and lead time, not of science. The branches are another matter.</p>
+
+  <h3 id="s6"><span class="n">6</span>The open list</h3>
+  <p>In order of how much it hurts.</p>
+  <ol class="open">
+    <li><strong>There is no DC transformer.</strong> AC grids exist because a transformer joins two voltage levels with passive iron and copper. The DC equivalent at gigawatt scale is two full converters joined through an AC stage, with the cost and the losses of both. Links built at ±320, ±400, ±500 and ±525 kV cannot be joined on the DC side. Without this part there is no real DC grid, only links stitched together at AC substations.</li>
+    <li><strong>Protection of meshed grids.</strong> Hybrid breakers exist and are expensive. Selectivity in a mesh, meaning detecting, locating and isolating a fault within milliseconds from its travelling waves, is not solved as a system. Section 7.</li>
+    <li><strong>Multi-vendor interoperability.</strong> Converter controls from different manufacturers are black boxes to each other. A multi-vendor, multi-terminal system is today a European research project, InterOPERA, running to 2027. It is not a product.</li>
+    <li><strong>VSC does not scale like LCC.</strong> ±525 kV and 2 GW in cable against ±1,100 kV and 12 GW. Closing the gap is semiconductor physics and submodule cost, not lack of will.</li>
+    <li><strong>Cables.</strong> Extruded cable stops at ±525 kV in projects, with 640 kV only type-tested; the limit is space charge. And depth: the cable for the Crete–Cyprus link was tested for 3,000 m of water, where it has to carry its own weight on the way down.</li>
+    <li><strong>Commutation failure in multi-infeed systems.</strong> The chronic operating problem in China, where many LCC inverters feed the same region and one AC fault can make several of them fail commutation at once.</li>
+    <li><strong>The real bottleneck in 2026 is not physics.</strong> Lead times for a converter station run to seven years, order books to tens of billions, and the ships that can lay these cables are few enough to know by name. TenneT alone signed frameworks worth about €30 billion.</li>
+  </ol>
+
+  <h3 id="s7"><span class="n">7</span>The meshed grid</h3>
+  <p>In a DC grid, voltage does the job that frequency does in AC. Surplus power raises it and a deficit lowers it, and converters share the imbalance by droop: each changes its power in proportion to the local voltage error. Power runs downhill.</p>
+</section>
+
+<figure class="fig" id="fig-grid" style="--ar:1.75;--arm:1.02">
+  <div class="sheet">
+    <div class="stage"><canvas role="img" aria-label="A five-terminal DC grid drawn as a relief of voltage. Two wind hubs sit higher than three onshore converters and power flows down the cables between them."></canvas><div class="labels"></div></div>
+    <div class="panel">
+      <span class="seg" role="radiogroup" aria-label="Protection">
+        <label><input type="radio" name="prot" value="dc" checked><span>With DC breakers</span></label>
+        <label><input type="radio" name="prot" value="ac"><span>AC breakers only</span></label>
+      </span>
+      <label class="ctl"><span>Wind</span><input type="range" min="0" max="100" value="100"><output>100 %</output></label>
+      <button class="btn" data-a="reset" disabled>Reset</button>
+      <p class="status"></p>
+    </div>
+  </div>
+  <figcaption><b>Fig. 7</b>Five terminals, seven cables, about 300 km each, with a breaker at each cable end. Height is DC voltage, with steady-state differences exaggerated 6×. Press a fault marker. The model is a sketch of the sequence and its timescales, not an electromagnetic transient simulation.</figcaption>
+</figure>
+
+<section class="prose">
+  <p>Now put a fault on a cable. The collapse travels outward at close to 200 km per millisecond and reaches every converter on the grid within a millisecond or two. Every relay sees it. Only the two breakers at the ends of the faulted cable should open, and each relay has to decide from its own measurements, because there is no time to ask the other end: light in a fibre covers the same 200 km per millisecond.</p>
+  <p>Get it right and the grid loses one cable for a few milliseconds. Without DC breakers every converter blocks, the AC breakers open, and the whole grid goes dark and restarts over seconds. That is tolerable while the grid is small, which is why today’s multi-terminal systems are small.</p>
+  <p>The reference is Zhangbei, a four-terminal ±500 kV ring in China with hybrid breakers, in service since 2020. Outside China there is nothing like it.</p>
+
+  <h3 id="s8"><span class="n">8</span>DC is growing downward</h3>
+  <p>HVDC is usually told as a race upward: more kilovolts, more gigawatts. The more interesting growth is at the other end of the scale.</p>
+</section>
+
+<figure class="fig" id="fig-ladder">
+  <div class="sheet"><div class="ladder"></div></div>
+  <figcaption><b>Fig. 8</b>Where DC is used, highest voltage at the top. A filled rung is commercial and routine; an open one is pilots and first deployments. The rails between two rungs show whether you can buy a DC/DC converter for that step: solid, yes; dashed, the first products are arriving; missing, no.</figcaption>
+</figure>
+
+<section class="prose">
+  <p>The ladder has rungs and almost no rails. At the top you cannot climb from one DC voltage to another at all. At the bottom you can, in volume, and the frontier is the stretch in between.</p>
+  <p>AI is forcing the issue. A rack that drew 10 kW a few years ago draws well over 100 kW now, and designs for 1 MW are on the table. At 48 V, a megawatt is 21,000 A.</p>
+</section>
+
+<figure class="fig" id="fig-cu">
+  <div class="sheet">
+    <div class="cu"></div>
+    <div class="panel">
+      <label class="ctl"><span>Rack power</span><input type="range" min="50" max="1000" step="10" value="1000"><output>1,000 kW</output></label>
+    </div>
+  </div>
+  <figcaption><b>Fig. 9</b>Copper cross-section needed to feed one rack at 2 A/mm², drawn to scale. In the same conductor, losses fall with the square of voltage: 800 V wastes 1/278 of what 48 V does.</figcaption>
+</figure>
+
+<section class="prose">
+  <aside class="note"><b>Medium-voltage DC.</b> The same pull exists more quietly elsewhere: DC collection for offshore wind, ship power systems, solar and battery plants at 1.5 kV, distribution pilots that convert existing AC circuits. No offshore wind farm with DC collection is in commercial operation yet.</aside>
+  <p>So data-centre power is moving to ±400 V and 800 V DC. The hyperscalers have a ±400 V rack specification, and NVIDIA is pushing an 800 V architecture with the semiconductor and power-system suppliers, aimed at megawatt racks from 2027. The step after that is to drop the low-frequency transformer and the AC switchboard and go from the medium-voltage feeder to 800 V DC in one solid-state stage. Several suppliers have announced that solid-state transformer. None runs at scale.</p>
+  <p>What strikes me is that the data hall inherits the HVDC problem list, three orders of magnitude lower.</p>
+  <ul>
+    <li><strong>Protection.</strong> There is no current zero at 800 V either. A DC arc does not put itself out. Breakers, selectivity and arc-flash all have to be engineered again, and the answer is again semiconductors in the current path.</li>
+    <li><strong>Conversion.</strong> The solid-state transformer is the DC transformer problem, at a megawatt instead of a gigawatt.</li>
+    <li><strong>Interoperability.</strong> Two voltage conventions, several grounding schemes, and no settled practice for coordinating protection between one supplier’s equipment and another’s.</li>
+  </ul>
+
+  <h3 id="s9"><span class="n">9</span>Bets</h3>
+  <p>Opinions, stated so that they can be wrong.</p>
+</section>
+
+<ol class="bets">
+  <li><strong>DC spreads downward faster than it meshes at the top.</strong><p>This decade’s growth in DC is below 100 kV, not above 525 kV. The customer at the bottom pays for speed. The customer at the top is a regulated grid operator with a ten-year plan.</p></li>
+  <li><strong>The DC transformer arrives from below.</strong><p>An isolated DC/DC stage built ten thousand times at a megawatt will be industrialised before one is commissioned at a gigawatt. The grid version will be assembled from what the data centre paid to learn.</p></li>
+  <li><strong>Protection sets the pace, not conversion.</strong><p>At 525 kV and at 800 V alike. Converters are catalogue items at both ends of the ladder. Selective fault clearing is not, at either.</p></li>
+  <li><strong>Bulk transmission goes hybrid.</strong><p>LCC at the sending end for rating and cost, VSC at the receiving end, where it cannot fail commutation. China already builds this at ±800 kV and treats UHVDC as a national backbone.</p></li>
+  <li><strong>Europe’s limit to 2030 is factories and ships.</strong><p>The technology for the North Sea is chosen: VSC at ±525 kV, in cable. What is scarce is the capacity to build it.</p></li>
+</ol>
+
+<section class="prose">
+  <p>If you work on any of this and think I have something wrong, I would like to hear it:
+  <a href="https://www.linkedin.com/in/duarte-santos-monteiro/" target="_blank" rel="noopener noreferrer">LinkedIn</a>,
+  <a href="https://cal.com/duarte-monteiro-gk3q3w/30min" target="_blank" rel="noopener noreferrer">a 30-minute call</a>,
+  or duartemsm26[at]gmail[dot]com.</p>
+</section>
+
+</main>
+
+<footer class="block">
+  <div><small>Title</small>HVDC: how it works, and what is still open</div>
+  <div><small>Drawn by</small>Duarte Monteiro</div>
+  <div><small>Revision</small>A, 30 November 2026</div>
+  <div class="w">
+    <small>Figure parameters</small>
+    <p>Fig. 1 and 5: ±525 kV, 2,000 MW, 700 km, 4.8 Ω per pole. Fig. 2: 220 kV three-core submarine cable, 0.19 µF/km, 1,000 A. Fig. 4: nearest-level modulation, no circulating-current or balancing control shown. Fig. 6: 525 kV, 150 mH, 1.9 kA pre-fault, commutation at 1 ms, main breaker off at 3 ms. Fig. 7: wave speed 200 km/ms, breaker opening 3 ms after the wave arrives. Fig. 9: 2 A/mm².</p>
+    <small>Sources</small>
+    <p>
+      <a href="https://www.frontiersin.org/journals/energy-research/articles/10.3389/fenrg.2022.820137/pdf">Kunliulong ±800 kV hybrid, 5 GW and 3 GW VSC stations</a> (Frontiers in Energy Research).
+      <a href="https://www.entsoe.eu/technopedia/techsheets/hvdc-circuit-breakers">Hybrid breakers at Zhangbei, 500 kV and 25 kA</a> (ENTSO-E).
+      <a href="https://library.e.abb.com/public/3b6db5ddd75590bfc1257ba50027f74d/06-13%202m309_EN_72dpi.pdf">Hybrid breaker designed for 320 kV</a> (ABB Review).
+      <a href="https://cordis.europa.eu/project/id/101095874">InterOPERA, 2023 to 2027</a> (CORDIS).
+      <a href="https://www.nkt.com/about-us/innovation/525-kv-extruded-hvdc-cable-systems">525 kV extruded cable</a> (NKT).
+      <a href="https://tennet.eu/news/around-eu30-billion-europes-largest-ever-contracting-pack-age-security-supply-energy">Framework agreements of about €30 billion</a> (TenneT).
+      <a href="https://www.rivieramm.com/news-content-hub/interconnectors-bridging-the-gap-between-ambition-and-delivery-90301">Converter lead times</a> (Riviera).
+      <a href="https://developer.nvidia.com/blog/nvidia-800-v-hvdc-architecture-will-power-the-next-generation-of-ai-factories">800 V DC architecture for 1 MW racks</a> (NVIDIA).
+      <a href="https://www.opencompute.org/wp-content/uploads/2026/10/OCP-Specification-Mt.-Diablo-Disaggregated-Power-Rack-Specification-v1.0.0.pdf">Mt Diablo ±400 V rack specification</a> (Open Compute Project).
+      <a href="https://spectrum.ieee.org/data-center-dc-2676581047">DC distribution and solid-state transformers in data centres</a> (IEEE Spectrum).
+    </p>
+  </div>
+</footer>
+
+</div>
+<noscript><p style="text-align:center;font-family:sans-serif;padding:1rem">The figures on this page are interactive and need JavaScript. The text does not.</p></noscript>
+</body>
+</html>
