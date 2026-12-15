@@ -1,89 +1,128 @@
-// Optional studies only. Time the original stippling from the centre of each
-// branch out to its tip. Never stretch the drawing or move the page.
-(() => {
- const effect = document.currentScript.dataset.effect
- const still = matchMedia('(prefers-reduced-motion: reduce)')
- const box = document.querySelector('.specimen'), img = box.querySelector('img')
- if (still.matches || !img) return
- const routes = [
-  [0,'M220 306Q187 310 184 285L181 248Q191 196 169 171Q158 130 137 110Q115 68 125 24'],
-  [54,'M181 248Q161 242 148 253Q142 173 85 158'],
-  [88,'M148 253Q117 309 126 322'],
-  [135,'M169 171Q114 100 15 88'],
-  [205,'M137 110Q108 88 42 74'],
-  [205,'M137 110L186 139Q207 167 214 216'],
-  [262,'M186 139Q195 105 153 88'],
-  [0,'M220 306Q200 305 183 320L155 348Q123 380 109 389Q64 405 38 399'],
-  [143,'M109 389Q85 400 76 423'],
-  [76,'M155 348L150 413Q162 455 127 489Q124 505 132 518'],
-  [76,'M155 348L150 413L167 449Q143 504 200 544'],
-  [143,'M109 389Q144 387 150 413'],
-  [179,'M167 449Q178 506 200 515'],
-  [179,'M167 449C213 426 232 503 212 609'],
-  [0,'M220 306Q258 310 255 348Q234 409 278 485'],
-  [55,'M255 348Q275 445 318 446'],
-  [28,'M246 318Q261 329 269 287L282 261Q310 312 282 363'],
-  [97,'M282 261Q263 213 304 197'],
-  [97,'M282 261Q278 239 300 230Q343 202 335 175']
- ]
- const pulse=effect==='pulse'
- let playing=false, last=-Infinity
- async function prepare(){
-  await img.decode()
-  const w=800,h=1264
-  const canvas=document.createElement('canvas')
-  canvas.width=w;canvas.height=h;canvas.setAttribute('aria-hidden','true')
-  const ctx=canvas.getContext('2d')
-  ctx.drawImage(img,0,0,w,h)
-  const frame=ctx.getImageData(0,0,w,h), data=frame.data, ink=data.slice()
-  const distance=new Float32Array(w*h).fill(Infinity),time=new Float32Array(w*h)
-  // Samples follow the actual curves in the original 400 × 632 proof.
-  for(const [delay,d] of routes){
-   const path=document.createElementNS('http://www.w3.org/2000/svg','path')
-   path.setAttribute('d',d)
-   const n=Math.ceil(path.getTotalLength())
-   for(let i=0;i<=n;i+=1){
-    const p=path.getPointAtLength(i),cx=Math.round(p.x*2),cy=Math.round(p.y*2)
-    for(let y=Math.max(0,cy-38);y<Math.min(h,cy+39);y++){
-     for(let x=Math.max(0,cx-38);x<Math.min(w,cx+39);x++){
-      const index=y*w+x,ds=(cx-x)**2+(cy-y)**2
-      if(ds<distance[index]){distance[index]=ds;time[index]=delay+i+Math.sqrt(ds)*.55}
-     }
-    }
-   }
-  }
-  const pixels=[]
-  for(let i=0;i<w*h;i++){
-   if(ink[4*i+1]<244 && distance[i]!==Infinity)pixels.push(i)
-  }
-  function play(){
-   if(playing||still.matches||performance.now()-last<750||box.getBoundingClientRect().bottom<0)return
-   playing=true
-   const start=performance.now()
-   box.append(canvas);box.classList.add("prepared","playing")
-   function paint(now){
-    const t=(now-start)*(pulse ? .30 : .255)
-    if(t>490||still.matches||box.getBoundingClientRect().bottom<0){
-     playing=false;last=now;box.classList.remove('playing');canvas.remove();return
-    }
-    for(const i of pixels){
-     const j=i*4,v=t-time[i]
-     const k=pulse?Math.max(0,1-Math.abs(v-28)/46):Math.max(0,Math.min(1,1-v/32))
-     data[j]=ink[j]+(pulse?78:255-ink[j])*k
-     data[j+1]=ink[j+1]+(pulse?25:255-ink[j+1])*k
-     data[j+2]=ink[j+2]+(pulse?175:255-ink[j+2])*k
-    }
-    ctx.putImageData(frame,0,0)
-    requestAnimationFrame(paint)
-   }
-   paint(start)
-  }
-  box.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')play()})
-  box.addEventListener('click',play)
-  if(!location.hash){
-   if(document.readyState==="complete")play()
-   else window.addEventListener("load",play,{once:true})
-  }
+(async()=>{
+ const box=document.querySelector('.specimen'), img=box.querySelector('img')
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ await img.decode()
+ const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d')
+ const w=canvas.width=800,h=canvas.height=1264
+ // Apply the original print colour before tinting the travelling ink.
+ ctx.filter=getComputedStyle(img).filter
+ canvas.style.filter='none'
+ ctx.drawImage(img,0,0,w,h)
+ const frame=ctx.getImageData(0,0,w,h), data=frame.data, original=data.slice()
+ canvas.setAttribute('aria-hidden','true')
+ box.append(canvas)
+ // Branches traced on the 400 × 632 engraving. Each curve starts at its parent junction.
+ const edges=[], nodes=[[220,306]]
+ function add(parent,d){
+   const p=document.createElementNS('http://www.w3.org/2000/svg','path')
+   p.setAttribute('d','M'+nodes[parent].join(' ')+d)
+   const length=p.getTotalLength(), end=p.getPointAtLength(length), id=nodes.length
+   nodes.push([end.x,end.y])
+   edges.push({parent,id,p,length})
+   return id
  }
- prepare().catch(()=>{box.classList.add("prepared");box.classList.remove("playing")})
+ const tip=add
+ const north=add(0,'Q183 310 184 284L181 248')
+ const fork=add(north,'Q161 242 148 253')
+ tip(fork,'Q142 173 85 158');tip(fork,'Q117 309 126 322')
+ const high=add(north,'Q191 196 169 171')
+ tip(high,'Q114 100 15 88')
+ const crown=add(high,'Q158 130 137 110')
+ tip(crown,'Q115 68 125 24');tip(crown,'Q108 88 42 74')
+ const arc=add(crown,'L186 139')
+ tip(arc,'Q207 167 214 216');tip(arc,'Q195 105 153 88')
+ const south=add(0,'Q200 305 183 320L155 348')
+ const west=add(south,'Q123 380 109 389')
+ tip(west,'Q64 405 38 399');tip(west,'Q85 400 76 423')
+ const low=add(south,'L150 413')
+ tip(low,'Q162 455 127 489Q124 505 132 518')
+ const base=add(low,'L167 449')
+ tip(base,'Q143 504 200 544');tip(base,'Q178 506 200 515');tip(base,'C213 426 232 503 212 609')
+ const right=add(0,'Q239 306 250 322')
+ const lower=add(right,'L255 348')
+ tip(lower,'Q234 409 278 485');tip(lower,'Q275 445 318 446')
+ const upper=add(right,'Q261 329 269 287L282 261')
+ tip(upper,'Q310 312 282 363');tip(upper,'Q263 213 304 197');tip(upper,'Q278 239 300 230Q343 202 335 175')
+ edges.push({parent:west,id:low,p:null,length:54})
+ const bridge=document.createElementNS('http://www.w3.org/2000/svg','path')
+ bridge.setAttribute('d','M109 389Q144 387 150 413')
+ edges.at(-1).p=bridge
+ const samples=[], pixels=[]
+ function mapInk(){
+   const nearest=new Float32Array(w*h).fill(1e5), owner=new Int32Array(w*h).fill(-1)
+   for(const e of edges) for(let t=0;t<=e.length;t+=1.5){
+     const p=e.p.getPointAtLength(t), a=Math.round(p.x*2), b=Math.round(p.y*2)
+     const k=samples.push({x:p.x,y:p.y,e,t})-1
+     for(let j=Math.max(0,b-26);j<Math.min(h,b+27);j++)
+     for(let i=Math.max(0,a-26);i<Math.min(w,a+27);i++){
+       const u=j*w+i, d=(a-i)**2+(b-j)**2
+       if(d<nearest[u]){nearest[u]=d;owner[u]=k}
+     }
+   }
+   for(let i=0;i<w*h;i++)if(owner[i]>=0 && original[4*i+1]<245)pixels.push([i*4,samples[owner[i]]])
+ }
+ let held,raf,started
+ mapInk()
+ function display(){
+   ctx.putImageData(frame,0,0)
+   box.classList.add('playing')
+ }
+ // A. Fire along the stimulated branch, then send a wave out from the centre.
+ function impulse(s){
+   const incoming=new Map([[s.e,s.t]])
+   let length=s.t
+   for(let i=s.e.parent;i;){
+     const e=edges[i-1];incoming.set(e,length);length+=e.length;i=e.parent
+   }
+   const dist=[0]
+   for(const e of edges) if(dist[e.id]===undefined)dist[e.id]=dist[e.parent]+e.length
+   for(const q of samples){
+     q.out=length+dist[q.e.parent]+q.t
+     q.in=q.e===s.e?s.t-q.t:incoming.has(q.e)?incoming.get(q.e)+q.e.length-q.t:Infinity
+     if(q.in<0)q.in=Infinity
+   }
+   started=performance.now()
+   function run(now){
+     const pos=(now-started)*.56
+     if(pos>length+460){box.classList.remove('playing');raf=0;return}
+     for(const [i,q] of pixels){
+       const d=Math.min(Math.abs(q.in-pos),Math.abs(q.out-pos))
+       const f=Math.max(0,1-d/52), a=f*f
+       data[i]=original[i]+a*166*(1-original[i]/255)
+       data[i+1]=original[i+1]+a*84*(1-original[i+1]/255)
+       data[i+2]=original[i+2]+a*185*(1-original[i+2]/255)
+     }
+     display();raf=requestAnimationFrame(run)
+   }
+   raf=requestAnimationFrame(run)
+ }
+
+ function move(e){
+   if(reduced.matches)return
+   const rect=box.getBoundingClientRect()
+   const x=(e.clientX-rect.left)*400/rect.width,y=(e.clientY-rect.top)*632/rect.height
+   let best=e.pointerType==='touch'?40:20, nearest
+   for(const q of samples){
+     const d=Math.hypot(q.x-x,q.y-y)
+     if(d<best){best=d;nearest=q}
+   }
+   if(!nearest){held=null;return}
+   if(!raf && held!==nearest.e){
+     held=nearest.e
+     impulse(nearest)
+   }
+ }
+ const leave=()=>{held=null}
+ const hero=document.querySelector('.hero')
+ hero.addEventListener('pointermove',move)
+ hero.addEventListener('pointerdown',e=>{leave();move(e)})
+ hero.addEventListener('pointerleave',leave)
+ hero.addEventListener('pointercancel',leave)
+ hero.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')leave()})
+ reduced.addEventListener('change',()=>{
+   cancelAnimationFrame(raf)
+   raf=0
+   leave()
+   box.classList.remove('playing')
+ })
 })()
