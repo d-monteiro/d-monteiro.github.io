@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+<style>path{fill:#180b22}@media(prefers-color-scheme:dark){path{fill:#ebeefa}}</style>
+<path fill-rule="evenodd" d="M20 0C16 14 16 16 24 9A3.6 3.6 0 1 1 28 12C22 12 18 24 1 32C12 23 13 19 5 17A3.6 3.6 0 1 1 7 13C14 20 12 10 20 0ZM28 7a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3ZM4 12a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3Z"/>
+<path fill-rule="evenodd" d="M15 25Q20 18 26 20A3.6 3.6 0 1 1 24 23Q20 21 15 25ZM27 21.5a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3Z"/>
+</svg>
