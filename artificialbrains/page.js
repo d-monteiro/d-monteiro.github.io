@@ -92,31 +92,65 @@ const canvasShot=document.querySelector('.zoomable')
 const zoom=window.mediumZoom?.(canvasShot,{margin:24,background:'rgba(17,7,23,.94)'})
 canvasShot.onkeydown=e=>{if(zoom&&(e.key==='Enter'||e.key===' ')){e.preventDefault();zoom.toggle()}}
 
-// The three plates refer to moments in the film, not measured gait phases.
+// Playback speed for the walking film.
 {
  const clip=document.querySelector('#walk')
- const studies=[...document.querySelectorAll('.studies button')]
  const speed=document.querySelector('.speed')
  const rates=[1,.5,.25]
- let current=-1
- function highlight(){
-   const next=studies.reduce((n,b,i)=>clip.currentTime>=Number(b.dataset.start)-.025?i:n,0)
-   if(next===current)return
-   current=next
-   studies.forEach((b,i)=>b.setAttribute('aria-current',String(i===next)))
- }
- for(const button of studies)button.onclick=()=>{
-   clip.currentTime=Number(button.dataset.start)
-   highlight()
-   if(clip.paused)clip.play().catch(()=>{})
- }
- clip.addEventListener('timeupdate',highlight)
- clip.addEventListener('seeking',highlight)
  speed.onclick=()=>{
    const rate=rates[(rates.indexOf(clip.playbackRate)+1)%rates.length]
    clip.playbackRate=rate
    speed.textContent=rate+'×'
    speed.setAttribute('aria-label','Playback speed, '+rate+'×')
  }
- highlight()
+}
+
+// Follow the upstream and downstream branches of the nearest SDK node.
+{
+ const graph=document.querySelector('.weave')
+ const points=[...graph.querySelectorAll('[data-point]')]
+ const edges=[...graph.querySelectorAll('[data-a]')]
+ const caption=document.querySelector('.circuit figcaption')
+ const labels=[...document.querySelectorAll('.rhythms span')]
+ function describe(id){
+  const node=points.find(n=>n.dataset.point===id)
+  caption.firstChild.textContent=node ? id+' ' : 'SDK study '
+  caption.lastElementChild.textContent=node ? node.dataset.detail : '58 nodes · 126 connections'
+  labels.forEach(l=>l.classList.toggle('selected',l.dataset.band===node?.dataset.rhythm))
+ }
+ let current
+ function trace(e){
+  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(graph.getScreenCTM().inverse())
+  let next, min=80
+  for(const node of points){
+   const m=node.transform.baseVal.getItem(0).matrix
+   const distance=Math.hypot(m.e-p.x,m.f-p.y)
+   if(distance<min){min=distance;next=node.dataset.point}
+  }
+  if(next===current)return
+  current=next
+  describe(next)
+  graph.classList.toggle('focused',!!next)
+  const nodes=new Set([next]), links=new Set()
+  for(const [a,b] of [['a','b'],['b','a']]){
+   const queue=new Set([next])
+   for(const id of queue)for(const edge of edges){
+    if(edge.dataset[a]!==id)continue
+    const dest=edge.dataset[b]
+    links.add(edge)
+    nodes.add(dest)
+    if(edge.classList.contains('exc'))queue.add(dest)
+   }
+  }
+  points.forEach(n=>n.classList.toggle('lit',nodes.has(n.dataset.point)))
+  edges.forEach(n=>n.classList.toggle('lit',links.has(n)))
+ }
+ for(const event of ['pointermove','pointerdown'])graph.addEventListener(event,trace)
+ for(const event of ['pointercancel','pointerleave'])graph.addEventListener(event,()=>{
+  if(event==='pointerleave'&&matchMedia('(hover:none)').matches)return
+  graph.classList.remove('focused')
+  graph.querySelectorAll('.lit').forEach(n=>n.classList.remove('lit'))
+  current=null
+  describe(null)
+ })
 }
