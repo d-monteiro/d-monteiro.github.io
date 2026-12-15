@@ -79,8 +79,8 @@ h2{font-size:clamp(33px,3.07vw,48px)}
 
 /* Prima-Lux: the sun rises edge to edge behind the kit, the words sit around it */
 .kit{--s:min(76svh,760px,60vw);position:relative;isolation:isolate;overflow:hidden;background:var(--night);color:var(--paper)}
-.stage{display:grid;grid-template-columns:minmax(0,1fr) var(--s) minmax(0,1fr);grid-template-rows:1fr auto;padding-block:clamp(40px,4.4vw,64px)}
-.turn{grid-area:1/2/3/3;position:relative;width:var(--s);aspect-ratio:1}
+.stage{display:grid;min-height:calc(100vh + 1px);min-height:calc(100dvh + 1px);align-content:center;grid-template-columns:minmax(0,1fr) var(--s) minmax(0,1fr);grid-template-rows:1fr auto;padding-block:clamp(40px,4.4vw,64px)}
+.turn{align-self:center;grid-area:1/2/3/3;position:relative;width:var(--s);aspect-ratio:1}
 .sky{position:absolute;inset:-100vh -100vw 30%;z-index:-1;overflow:hidden;background:var(--ink);transition:background-color 2.8s var(--ease)}
 .sun{position:absolute;left:50%;bottom:0;width:calc(var(--s) * .62);aspect-ratio:1;border-radius:50%;background:var(--red);transform:translate(-50%,101%);transition:transform 2.8s var(--ease)}
 .risen .sky{background:var(--dawn)}
