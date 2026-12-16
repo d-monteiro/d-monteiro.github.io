@@ -1,5 +1,5 @@
 // Touch a branch and a violet impulse runs to the cell body, then out along every branch.
-// Round 22: the branch tree comes from neuron.js, generated with assets/neuron.webp.
+// Round 26: the branch tree comes from neuron.js, generated with assets/cell.webp.
 (async () => {
  const box = document.querySelector('.specimen'), img = box && box.querySelector('img')
  if (!img || !window.NEURON) return

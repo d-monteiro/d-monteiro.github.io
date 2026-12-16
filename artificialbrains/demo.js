@@ -20,13 +20,14 @@
  const video=section.querySelector('video'),film=section.querySelector('.demo-film'),speed=film.querySelector('.speed')
  const tabs=[...section.querySelectorAll('[data-demo][role=tab]')]
  const still=matchMedia('(prefers-reduced-motion: reduce)')
- let current='walk'
+ let current="walk", filmTimer
 
  function swap(el,text){
+  clearTimeout(el.timer);el.classList.remove("is-exit","is-enter-start")
   if(el.textContent===text)return
   if(still.matches){el.textContent=text;return}
   el.classList.add('is-exit')
-  setTimeout(()=>{
+  el.timer=setTimeout(()=>{
    el.textContent=text
    el.classList.remove('is-exit')
    el.classList.add('is-enter-start')
@@ -46,7 +47,7 @@
   const [file,label]=d.film
   film.classList.add('switching')
   const playing=!video.paused
-  setTimeout(()=>{
+  clearTimeout(filmTimer);filmTimer=setTimeout(()=>{
    video.poster=`assets/${file}.webp`;video.src=`assets/${file}.mp4`;video.setAttribute('aria-label',label)
    video.playbackRate=1;speed.textContent='1×';speed.setAttribute('aria-label','Playback speed, 1×')
    video.addEventListener('loadeddata',()=>film.classList.remove('switching'),{once:true})
@@ -76,11 +77,11 @@
   es.forEach(e=>seen.set(e.target,e.isIntersecting))
   apply()
  },{threshold:.15})
- for(const s of ['.hero','#dev-kit','footer'])io.observe(document.querySelector(s))
+ for(const s of ['.hero','#get-yours','footer'])io.observe(document.querySelector(s))
  // Round 22: the corner steps aside when it would land on the film's pause button (laptops)
  // or on Subscribe (phones on their side).
  // Its resting box comes from the CSS, so hiding it (which moves it) cannot flip the answer.
- const under=[...document.querySelectorAll('.playback,.news button')]
+ const under=[...document.querySelectorAll('.playback,.news button,.circuit,.measurements,.study,.try,.tide,.motion,.cite')]
  let queued=false
  function check(){
   queued=false

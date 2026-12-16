@@ -1,17 +1,22 @@
 (()=>{
  const el=document.querySelector('.turn'),canvas=el.querySelector('canvas')
  const still=matchMedia('(prefers-reduced-motion: reduce)')
- const rise=2800
- // First light: the sun clears the horizon once, the first time the plate is in view.
- // It runs with or without WebGL; the shader follows the same clock.
+ const rise=2200
+ // Start when the horizon is visible, and rearm only after a full exit.
  let dawn=0,dawnStart=0,onDawn=()=>{}
- new IntersectionObserver((es,io)=>{
-  if(!es[0].isIntersecting)return
-  io.disconnect();el.classList.add('risen')
+ new IntersectionObserver(es=>{
+  const entry=es[es.length-1]
+  if(!entry.isIntersecting){
+   el.classList.remove('risen')
+   dawn=dawnStart=0
+   return
+  }
+  if(entry.intersectionRatio<.62||el.classList.contains('risen'))return
+  el.classList.add('risen')
   if(still.matches)dawn=1
   else dawnStart=performance.now()
   onDawn()
- },{threshold:.4}).observe(el)
+ },{threshold:[0,.62]}).observe(el)
 
  const T=window.THREE
  if(!T||!canvas.getContext('webgl2',{alpha:true,antialias:true}))return

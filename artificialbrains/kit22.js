@@ -11,24 +11,11 @@
   }
  },{rootMargin:'1200px 0px'}).observe(turn)
 
- // Placeholder links say what is missing instead of jumping to the top.
- document.addEventListener('click',e=>{
-  const a=e.target.closest('a[data-todo]')
-  if(!a)return
-  e.preventDefault()
-  a.dataset.said=`Not wired yet: ${a.dataset.todo}`
-  clearTimeout(a.saidTimer);a.saidTimer=setTimeout(()=>delete a.dataset.said,2200)
- })
-
- // Newsletter, under "No data needed." (decided 15/12). The provider is still to come.
  const form=document.querySelector('.news'),note=form.querySelector('.news-note'),input=form.querySelector('input')
- form.addEventListener('submit',e=>{
+ form.onsubmit=e=>{
   e.preventDefault()
-  if(!input.validity.valid||!input.value){
-   note.textContent='That address does not look right.';form.classList.add('is-error');input.focus();return
-  }
-  form.classList.remove('is-error');form.classList.add('is-done')
-  note.textContent='Thanks. We will write when there is news.'
- })
-
+  if(!input.reportValidity())return
+  note.textContent='Send the request in your email app to info@artificialbrains.ai.'
+  location.href='mailto:info@artificialbrains.ai?subject=Biomimetic%20intelligence%20updates&body='+encodeURIComponent('Please send biomimetic intelligence updates to '+input.value+'.')
+ }
 })()

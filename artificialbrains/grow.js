@@ -1,5 +1,5 @@
 // On arrival the ink spreads from the cell body out to every tip (round 17's growth).
-// Round 22: the neuron is drawn in code (renders/neuron.py); its branch tree is neuron.js.
+// Round 26: the neuron is drawn in code (renders/ink26.py); its branch tree is neuron.js.
 // branches.js (the violet impulse) waits until this is done.
 (() => {
  const still = matchMedia('(prefers-reduced-motion: reduce)')
