@@ -1,0 +1,4 @@
+/* Round 22: finishing details. Loaded last, after mobile.css. */
+
+/* Focus ring: the violet from main.css reads on paper; on the dark bands (how it works, dev kit, footer) it turns lavender. */
+:is(.how,.kit,footer) :focus-visible{outline-color:var(--lav)}

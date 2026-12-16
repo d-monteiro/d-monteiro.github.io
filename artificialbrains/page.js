@@ -44,12 +44,14 @@ for(const control of document.querySelectorAll('.playback')){
   video.addEventListener('play',update)
   video.addEventListener('pause',update)
   control.onclick=()=>video.paused?video.play().catch(update):video.pause()
-  if(video.autoplay)video.play().catch(update)
+  // Reduced motion: the film waits on its first frame until the visitor presses play.
+  if(prefersStill.matches){video.removeAttribute('autoplay');video.pause()}
+  else if(video.autoplay)video.play().catch(update)
   update()
 }
 
 // 01 Connect the sensors: the round 3 diagram, three sensor traces join at the chip.
-const drawing=document.querySelector('.diagram svg')
+const drawings=document.querySelectorAll('.scope svg')
 const traces=document.querySelector('#traces')
 for(let n=0;n<3;n++){
   const path=document.createElementNS('http://www.w3.org/2000/svg','path')
@@ -63,13 +65,12 @@ for(let n=0;n<3;n++){
   traces.append(path)
 }
 
-// One pause button for whatever moves in the scope: the signals (01) and the walk (03).
+// One pause button for whatever moves in the scope: the signals (01), the pulses (02) and the walk (03).
 const motion=document.querySelector('.motion')
 let still=prefersStill.matches
 function setMotion(stop){
   still=stop
-  if(stop)drawing.pauseAnimations()
-  else drawing.unpauseAnimations()
+  drawings.forEach(d=>stop?d.pauseAnimations():d.unpauseAnimations())
   window.gait?.pause(stop)
   motion.classList.toggle('paused',stop)
   motion.setAttribute('aria-label',stop?'Play motion':'Pause motion')
@@ -83,14 +84,8 @@ steps.forEach((button,i)=>button.onclick=()=>{
     b.setAttribute('aria-pressed',String(b===button))
     document.getElementById(b.getAttribute('aria-controls')).hidden=b!==button
   })
-  motion.hidden=i===1
   window.gait?.show(i===2)
 })
-
-// 02: Medium-style zoom, the same behaviour as Kibo UI's Image Zoom.
-const canvasShot=document.querySelector('.zoomable')
-const zoom=window.mediumZoom?.(canvasShot,{margin:24,background:'rgba(17,7,23,.94)'})
-canvasShot.onkeydown=e=>{if(zoom&&(e.key==='Enter'||e.key===' ')){e.preventDefault();zoom.toggle()}}
 
 // Playback speed for the walking film.
 {
@@ -107,15 +102,16 @@ canvasShot.onkeydown=e=>{if(zoom&&(e.key==='Enter'||e.key===' ')){e.preventDefau
 
 // Follow the upstream and downstream branches of the nearest SDK node.
 {
- const graph=document.querySelector('.weave')
+ for(const graph of document.querySelectorAll('.weave')){
+ const fig=graph.closest('.circuit')
  const points=[...graph.querySelectorAll('[data-point]')]
  const edges=[...graph.querySelectorAll('[data-a]')]
- const caption=document.querySelector('.circuit figcaption')
- const labels=[...document.querySelectorAll('.rhythms span')]
+ const caption=fig.querySelector('figcaption')
+ const labels=[...fig.querySelectorAll('.rhythms span')]
  function describe(id){
   const node=points.find(n=>n.dataset.point===id)
-  caption.firstChild.textContent=node ? id+' ' : 'SDK study '
-  caption.lastElementChild.textContent=node ? node.dataset.detail : '58 nodes · 126 connections'
+  caption.firstChild.textContent=node ? id+' ' : caption.dataset.idle+' '
+  caption.lastElementChild.textContent=node ? node.dataset.detail : caption.dataset.count
   labels.forEach(l=>l.classList.toggle('selected',l.dataset.band===node?.dataset.rhythm))
  }
  let current
@@ -153,4 +149,5 @@ canvasShot.onkeydown=e=>{if(zoom&&(e.key==='Enter'||e.key===' ')){e.preventDefau
   current=null
   describe(null)
  })
+ }
 }

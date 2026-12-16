@@ -62,7 +62,7 @@
   materials.push(mat);base.add(new T.Mesh(geom,mat))
  }
  delete window.primaMeshes
- let yaw=2.58,tilt=.85,drag=null,active=false,auto=!still.matches,last=0,frame
+ let yaw=2.58,tilt=.85,drag=null,active=false,auto=!still.matches,last=0,frame,hovered=false
  const ease=x=>1-(1-x)**4
  function draw(){
   for(const m of materials)m.uniforms.dawn.value=dawn
@@ -71,7 +71,7 @@
   renderer.render(world,camera)
  }
  const rising=()=>dawnStart&&dawn<1
- const spinning=()=>active&&auto&&!drag
+ const spinning=()=>active&&auto&&!drag&&!hovered
  function run(t){
   frame=0
   if(rising())dawn=ease(Math.min(1,(t-dawnStart)/rise))
@@ -94,6 +94,11 @@
   tilt=Math.max(-1.57,Math.min(1.57,drag[3]+(e.clientY-drag[1])*4/canvas.clientHeight))
   draw()
  }
+ // Hovering holds the kit still, as in round 4 (decided 15/12). Leaving lets it turn again.
+ canvas.onpointerenter=e=>{if(e.pointerType==='mouse')hovered=true}
+ canvas.onpointerleave=()=>{if(hovered){hovered=false;resume()}}
+ // On phones an up-down drag scrolls the page (touch-action:pan-y, mobile.css); that cancels the pointer, and is not a click.
+ canvas.onpointercancel=()=>{drag=null}
  canvas.onlostpointercapture=()=>{if(drag&&!drag[4])auto=!auto;drag=null;resume()}
  canvas.onkeydown=e=>{
   if(e.key==='Enter'||e.key===' '){e.preventDefault();auto=!auto;resume();return}

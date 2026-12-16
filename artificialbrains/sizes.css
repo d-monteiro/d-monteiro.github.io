@@ -1,0 +1,29 @@
+/* Round 22: tablets, laptops, big and short screens (768px and up). Loaded after r21.css. */
+
+/* Landscape phones (500px tall or less) belong to mobile.css, so every rule here asks for 501px of height. */
+@media (min-width:768px) and (min-height:501px){
+  /* Demo fits one screen (main.css). On laptops 720–870px tall the copy ran 40–100px past the film
+     and the numbers fell below the fold. The network drawing gives way first: its width follows
+     the height left once the title, text and numbers are in (measured from 1180 to 3440 wide;
+     the type stops growing at about 1600). It never drops under 320px, so the drawing still reads;
+     under about 700px of height the section runs a little past the screen. */
+  .circuit{width:min(100%,580px,max(320px,156svh - min(36.2vw + 301px,876px)))}
+
+  /* Paper: on screens under about 870px tall the plate ran taller than the screen minus the section's
+     padding. It now stops there, so the section fits one screen. 667/1200 is the plate's box (its width and height). */
+  .study{width:min(68%,(100svh - 2 * var(--space)) * 667 / 1200)}
+}
+
+/* Dev kit on portrait screens (768×1024, 820×1180, 1024×1366, portrait monitors): the kit was 60vw wide
+   in a full-height section, with empty bands above and below, and the side columns squeezed
+   "Technical sheet" and the caption onto two lines. Same corners, same words: name and spec on top,
+   price and button at the foot, the kit larger between them. Wide screens keep main.css. */
+@media (min-width:768px) and (max-aspect-ratio:1/1){
+  .kit{--s:min(78vw,58svh)}
+  .stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr auto}
+  .name{grid-area:1/1/2/2}
+  .spec{grid-area:1/2/2/3}
+  .turn{grid-area:2/1/3/3;justify-self:center}
+  .caption{grid-area:3/1/4/2}
+  .buy{grid-area:3/2/4/3}
+}

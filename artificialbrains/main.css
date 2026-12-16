@@ -184,12 +184,6 @@ body{--crown:var(--head);--cover:max(100svh,540px)}
 .relief:after{content:"";position:absolute;inset:0;background:linear-gradient(65deg,#10091be3,transparent 62%)}
 .leaf h1{font-size:min(10vw,19svh,168px);line-height:.87;letter-spacing:-.055em;margin-left:-.05em}
 .leaf h1 span{display:block}
-.cell .hero{justify-content:center;padding:0 0 6svh}
-.print{position:relative;display:flex;align-items:center;justify-content:center}
-.cell h1{font-size:min(10.4vw,185px);line-height:.92;letter-spacing:-.057em;display:flex;justify-content:space-between;position:absolute;width:100%;top:44%;transform:translateY(-50%)}
-.cell h1 span{white-space:nowrap}
-.cell h1 small{font-size:.38em;font-weight:400;letter-spacing:-.06em;margin-left:-.7em}
-.specimen{display:block;position:relative;width:min(34%,50svh);margin-left:1.8%;mix-blend-mode:multiply;}
 .specimen img,.specimen canvas{width:100%;filter:hue-rotate(-40deg) contrast(1.05);user-select:none}
 @media(max-width:960px){
 }
@@ -198,16 +192,10 @@ body{--crown:var(--head);--cover:max(100svh,540px)}
  .relief:after{background:linear-gradient(#10091bda,transparent 62%)}
  .leaf .hero{justify-content:flex-start;padding-top:7svh}
  .leaf h1{font-size:min(19.8vw,13svh)}
- .cell .print{padding:clamp(66px,13svh,170px) 0}
- .cell h1{inset:0;transform:none;align-items:center;flex-direction:column;font-size:min(22vw,13svh)}
- .cell h1 small{font-size:.55em;margin-left:-.6em}
- .specimen{width:min(67%,33svh);margin-left:6%}
- .cell .hero{gap:4svh}
 }
 @media(max-width:740px){
  body{--crown:68px;--cover:max(100svh,610px)}
  .leaf .jump{background:none;padding:0}
- .cell .hero{padding:1vh 0 4vh}
 }
 @media(max-height:600px) and (orientation:landscape){
  .leaf .hero{padding-block:32px}
@@ -216,10 +204,6 @@ body{--crown:var(--head);--cover:max(100svh,540px)}
 .leaf .relief:after{background:linear-gradient(65deg,#10091be3,#10091b82 39%,transparent 65%)}
 @media(max-aspect-ratio:1/1){.leaf .relief:after{background:linear-gradient(#10091bd9,#10091b4f 42%,transparent 70%)}}
 .relief{pointer-events:none}
-@media(max-aspect-ratio:1/1){
- .cell .hero{padding-bottom:5svh}
- .cell h1 span{display:inline}
-}
 
 .name p{display:flex;align-items:baseline;gap:.85em;font-size:clamp(16px,1.35vw,21px);margin:0 0 .75em}
 .name p span:first-child{color:var(--paper);font-weight:bold}
@@ -242,16 +226,7 @@ body{--crown:var(--head);--cover:max(100svh,540px)}
  .sky::before{height:calc(var(--s) * .7 + 20px);background-size:100% 124%;opacity:.32}
 }
 
-/* Closing print, using the same reading order as the hero. */
-.final{position:relative;display:grid;align-items:center;justify-items:center;padding-block:clamp(36px,5vw,82px) clamp(70px,9vw,146px)}
-.final h2,.final .tide{grid-area:1/1}
-.final h2{width:100%;display:flex;justify-content:space-between;align-items:center;line-height:.94;letter-spacing:-.06em;font-size:min(9.05vw,129px)}
-.tide{width:min(36%,52svh);height:auto;pointer-events:none}
-@media(max-width:700px){
- .final{padding-block:9vw 9vw}
- .final h2{flex-direction:column;height:100%;font-size:min(18vw,12svh)}
- .tide{width:clamp(52%,calc(93svh - 342px - 46vw),76%);margin-block:min(20vw,14svh)}
-}
+/* Closing print: r21.css */
 .specimen canvas{position:absolute;inset:0;height:100%;pointer-events:none}
 .specimen.playing img{visibility:hidden}
 @media(prefers-reduced-motion:no-preference){
@@ -268,7 +243,7 @@ body{--crown:var(--head);--cover:max(100svh,540px)}
 .demo-head p{text-wrap:balance;max-width:45ch;line-height:1.42;letter-spacing:-.018em;font-size:clamp(16px,1.39vw,21px)}
 .studies{display:flex;justify-content:space-between;align-items:flex-end;width:min(100%,580px);isolation:isolate;mix-blend-mode:multiply}
 .studies button{width:32%;display:grid;justify-items:center;gap:14px;position:relative;color:var(--muted)}
-.etch{width:min(100%,18svh,185px);aspect-ratio:576/728;background:url('assets/studies.webp') -5% 50% / 266.6667% auto no-repeat;filter:grayscale(1) contrast(1.1);transition:transform .24s var(--ease)}
+.etch{width:min(100%,18svh,185px);aspect-ratio:576/728;background:50% 50% / contain no-repeat;filter:grayscale(1) contrast(1.1);transition:transform .24s var(--ease)}
 .studies button:first-child .etch{clip-path:inset(0 5% 0 0)}
 .studies button:nth-child(2) .etch{background-position:46.5% 50%;clip-path:inset(0 13% 0 8%)}
 .studies button:nth-child(3) .etch{background-position:100% 50%}

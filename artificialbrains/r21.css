@@ -1,0 +1,161 @@
+/* Round 21. What round 20 added and kept, plus the locked hero, the blocks and How it works on paper. main.css is round 19. */
+
+/* transitions.dev 04 · text states swap */
+:root{--text-swap-dur:150ms;--text-swap-translate-y:4px;--text-swap-blur:2px;--text-swap-ease:ease-in-out}
+.t-text-swap{display:inline-block;transform:translateY(0);filter:blur(0);opacity:1;transition:transform var(--text-swap-dur) var(--text-swap-ease),filter var(--text-swap-dur) var(--text-swap-ease),opacity var(--text-swap-dur) var(--text-swap-ease);will-change:transform,filter,opacity}
+.t-text-swap.is-exit{transform:translateY(calc(var(--text-swap-translate-y) * -1));filter:blur(var(--text-swap-blur));opacity:0}
+.t-text-swap.is-enter-start{transform:translateY(var(--text-swap-translate-y));filter:blur(var(--text-swap-blur));opacity:0;transition:none}
+@media (prefers-reduced-motion:reduce){.t-text-swap{transition:none!important}}
+
+/* Demo: the etched studies choose the demo (decided 15/12). The three etches: renders/etch.py. */
+.demo-row{flex-wrap:wrap;row-gap:8px}
+.etches{display:flex;gap:12px;margin-left:12px;align-items:flex-end}
+.etches button{display:grid;justify-items:center;gap:6px;color:var(--muted)}
+.etches .etch{width:40px;background:url('assets/etch-walk.webp') 50% 50% / contain no-repeat;clip-path:none}
+.etches .etch.hand{background-image:url('assets/etch-hand.webp')}
+.etches .etch.drone{background-image:url('assets/etch-drone.webp')}
+.etches .stamp{font-size:13px}
+.etches [aria-selected=true],.etches button:hover{color:var(--ink)}
+.etches [aria-selected=true] .stamp{font-weight:700}
+.etches [aria-selected=true] .stamp:before{background:var(--ink);width:.45em;height:.45em;border:none;border-radius:50%}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.etches button:hover .etch{transform:translateY(-3px)}}
+.circuit[hidden]{display:none}
+.weave .name{font-size:15px;font-weight:400;fill:var(--muted)}
+.demo-film video{transition:opacity 150ms ease-in-out}
+.demo-film.switching video{opacity:0}
+
+/* Get yours, bottom right (transitions.dev 22: rises slower than it leaves) */
+.corner{position:fixed;right:20px;bottom:20px;z-index:25;display:flex;align-items:center;gap:.6em;min-height:48px;padding:0 1.1em;border-radius:3px;background:var(--ink);color:var(--paper);font-weight:700;font-size:clamp(15px,1.15vw,17px);opacity:0;transform:translateY(8px);filter:blur(2px);pointer-events:none;transition:opacity 150ms ease-out,transform 150ms ease-out,filter 150ms ease-out}
+.corner svg{width:1.1em;height:1.1em;transform:rotate(-45deg)}
+.corner:hover{background:var(--lav);color:var(--ink)}
+.corner.is-shown{opacity:1;transform:none;filter:none;pointer-events:auto;transition:opacity 400ms cubic-bezier(.22,1,.36,1),transform 400ms cubic-bezier(.22,1,.36,1),filter 400ms cubic-bezier(.22,1,.36,1),background-color .18s,color .18s}
+@media(max-width:740px){.corner{right:12px;bottom:12px;min-height:44px}}
+@media(prefers-reduced-motion:reduce){.corner{transition:none!important}}
+
+/* Dev kit: what it holds, and where the sheet is. It fills the empty corner opposite the name. */
+.spec{grid-area:1/3/2/4;justify-self:end;align-self:start;position:relative;z-index:1;display:grid;justify-items:end;gap:14px;text-align:right}
+.spec p{display:grid;justify-items:end;line-height:1}
+.spec strong{font-size:clamp(34px,3.4vw,52px);letter-spacing:-.05em;margin:.12em 0 .1em;font-variant-numeric:tabular-nums}
+.spec span{font-size:clamp(15px,1.2vw,18px);color:var(--lav)}
+.sheet{display:flex;align-items:center;gap:.5em;min-height:44px;font-size:clamp(15px,1.15vw,17px);text-decoration:underline;text-underline-offset:.24em}
+.sheet svg{width:1.1em;height:1.1em}
+.sheet:hover{opacity:.7}
+@media(max-width:740px){.spec{grid-area:auto;justify-self:start;justify-items:start;text-align:left}.spec p{justify-items:start}}
+/* Links that wait for a destination say so on click */
+[data-said]{position:relative}
+[data-said]::after{content:attr(data-said);position:absolute;right:0;bottom:calc(100% + 8px);z-index:5;white-space:nowrap;padding:6px 9px;border-radius:3px;background:var(--paper);color:var(--ink);font:400 13px/1 "Ubuntu Mono",monospace;border:1px solid var(--ink)}
+
+/* Newsletter */
+.news{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:10px 40px}
+.news label{display:grid;gap:4px;font-weight:700;font-size:clamp(17px,1.4vw,21px)}
+.news label span{font-weight:400;font-size:14px;color:var(--lav)}
+.news-field{display:flex;gap:8px}
+.news input{flex:1;min-width:0;min-height:48px;padding:0 14px;border-radius:3px;border:1px solid #b9b8df66;background:transparent;color:inherit;font:inherit;font-size:16px}
+.news input::placeholder{color:#b9b8df99}
+.news input:focus{outline:none;border-color:var(--paper)}
+.news-note{grid-column:2;font-size:14px;color:var(--lav);min-height:1.2em}
+.news.is-error input{border-color:var(--red)}
+.news.is-done .news-field{opacity:.5;pointer-events:none}
+.legal{display:flex;justify-content:space-between;align-items:center;gap:16px;text-align:left}
+.legal nav{display:flex;gap:20px}
+.legal nav a{font-size:14px;color:var(--lav);min-height:32px;display:flex;align-items:center}
+.legal nav a:hover{color:var(--paper)}
+.legal nav a[data-said]::after{right:auto;left:0}
+/* b: under the closing line, on paper */
+.news-closing{grid-area:2/1;width:min(100%,560px);margin-top:clamp(36px,4vw,64px)}
+.news-closing .news{grid-template-columns:1fr}
+.news-closing .news label span,.news-closing .news-note{color:var(--muted)}
+.news-closing .news input{border-color:var(--line)}
+.news-closing .news input::placeholder{color:var(--muted)}
+.news-closing .news input:focus{border-color:var(--ink)}
+.news-closing .news-note{grid-column:1}
+@media(max-width:740px){.news{grid-template-columns:1fr}.news-note{grid-column:1}.legal{flex-direction:column;align-items:flex-start}}
+
+
+/* Hero, locked (15/12: "lock down the proportions and distances for all screen sizes").
+   One composition that scales as a whole, like a print. The stage is as wide as the page allows,
+   or as the height allows, whichever is smaller; everything inside is a share of the stage width (cqw),
+   so the words and the cell keep the same distances on every screen. */
+.cell .hero{height:calc(var(--cover) - var(--crown));min-height:0;display:grid;place-items:center;padding:2svh 0 7svh;container-type:size}
+.print{--fs:11cqw;--cell:34cqw;--cx:47.5cqw;--top:44%;position:relative;width:min(100cqw,100cqh * 100 / 56);aspect-ratio:100/56;container-type:inline-size}
+.cell h1{position:absolute;inset:auto 0;top:var(--top);transform:translateY(-50%);display:flex;justify-content:space-between;align-items:center;font-size:var(--fs);line-height:.92;letter-spacing:-.057em}
+.cell h1 span{white-space:nowrap}
+.cell h1 small{font-size:.38em;font-weight:400;letter-spacing:-.06em;margin-left:-.7em}
+/* neuron.webp (renders/neuron.py) puts the cell body at 43.8% of its width and keeps the drawing inside 3%–84.5%. */
+.specimen{position:absolute;top:50%;left:calc(var(--cx) - var(--cell) * .438);width:var(--cell);transform:translateY(-50%);mix-blend-mode:multiply}
+@media(max-aspect-ratio:1/1){
+ .print{--fs:22cqw;--cell:62cqw;--cx:50cqw;width:min(100cqw,100cqh * 100 / 164);aspect-ratio:100/164}
+ .cell h1{inset:0;top:0;transform:none;flex-direction:column;align-items:center}
+ .cell h1 small{font-size:.55em;margin-left:-.6em}
+}
+
+/* The word sits on a block (15/12: "two faces of a block"). Hovering turns the block a quarter
+   up, and its underside comes to the front. The block is as deep as the line is tall: a square. */
+.key{--d:.46em;position:relative;display:inline-grid;perspective:5em;outline-offset:8px;-webkit-tap-highlight-color:transparent}
+.key:focus:not(:focus-visible){outline:none}
+.key .cube{display:grid;transform-style:preserve-3d;transform:translateZ(calc(var(--d) * -1));transition:transform 350ms cubic-bezier(.22,1,.36,1)}
+.key .face,.key .back{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.key .face{transform:translateZ(var(--d))}
+.key .back{display:grid;align-content:center;transform:rotateX(-90deg) translateZ(var(--d))}
+.key.flipped .cube{transform:translateZ(calc(var(--d) * -1)) rotateX(90deg);transition-duration:500ms}
+/* Hero: the underside reads "synthetic / neurons", small, and "A new" steps out of the way. */
+.cell h1 .back>span{font-size:.37em;line-height:.98;letter-spacing:-.05em;font-weight:400}
+.cell h1 .back i{display:block;font-style:normal}
+.cell h1 .lead{position:absolute;left:.06em;bottom:calc(100% - .08em);font-size:.19em;font-weight:400;letter-spacing:-.03em;line-height:1;margin:0;white-space:nowrap;transition:opacity 150ms ease-in-out 200ms,filter 150ms ease-in-out 200ms,transform 150ms ease-in-out 200ms}
+.cell h1 .key.flipped .lead{opacity:0;filter:blur(2px);transform:translateY(-4px);transition-delay:0ms}
+@media(prefers-reduced-motion:reduce){.key .cube,.cell h1 .lead{transition:none}}
+
+/* Closing, locked the same way, and on the same blocks: "No data needed." turns to "Synthetic neurons." */
+.final{position:relative;display:grid;align-items:center;justify-items:center;padding-block:clamp(36px,5vw,82px) clamp(70px,9vw,146px);container-type:inline-size}
+.final h2,.final .tide{grid-area:1/1}
+.final h2{width:100%;display:flex;justify-content:space-between;align-items:center;line-height:.94;letter-spacing:-.06em;font-size:10cqw}
+.final .key{--d:.47em}
+.final .back{font-size:.78em;line-height:1}
+.final .key+.key{justify-items:end}
+.final .key+.key .back{text-align:right}
+.final .key+.key .cube{transition-delay:40ms}
+.tide{width:36cqw;height:auto;pointer-events:none}
+@media(max-width:700px){
+ .final{padding-block:9vw}
+ .final h2{flex-direction:column;height:100%;font-size:19.5cqw}
+ .final .key,.final .key+.key{justify-items:center}
+ .final .key+.key .back{text-align:center}
+ .tide{width:66cqw;margin-block:16cqw}
+}
+
+/* How it works: round 19, on paper (15/12). The build step is the designer's First Brain, drawn in code. */
+.how{background:var(--paper);color:var(--ink);border-top:1px solid var(--line)}
+.process h2{color:var(--muted)}
+.steps button{color:var(--muted);border-top-color:var(--line)}
+.steps button:last-child{border-bottom-color:var(--line)}
+.steps button[aria-pressed=true],.steps button:hover{color:var(--ink)}
+#traces{stroke:#7466c8}
+.motion{color:var(--paper)}
+.try{display:inline-flex;align-items:center;gap:.6em;margin-top:1.4em;min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:.24em}
+.try svg{width:1.1em;height:1.1em}
+.try:hover{opacity:.7}
+.brain{width:100%;height:100%}
+.brain text{font-family:inherit}
+.brain .b-title{font-size:13px;font-weight:700;fill:var(--ink)}
+.brain .b-meta{font-size:11px;fill:var(--muted)}
+.brain .b-rule{stroke:var(--line)}
+.brain .b-edges path{stroke:#6c6093;stroke-width:1.85}
+.brain .b-pulses circle{fill:#7466c8}
+.brain .b-node>:first-child{stroke:var(--ink);stroke-width:2.6;fill:var(--paper)}
+.brain .relay>:first-child{fill:var(--lav)}
+.brain .io>:first-child{fill:var(--ink)}
+.brain .pupil{fill:var(--ink);font-weight:700}
+.brain .io .pupil{fill:var(--paper)}
+.brain .b-labels text{font-size:12px;font-weight:700;fill:var(--ink)}
+.brain .b-labels .b-meta{font-weight:400;fill:var(--muted)}
+@media(max-width:740px){.brain .b-labels .b-meta{display:none}.brain .b-labels text{font-size:17px}.brain .b-title,.brain .b-meta{font-size:16px}}
+
+/* Demo networks from the SDK files: inputs and outputs in ink, relays in lavender. The drone is dense. */
+.weave [data-rhythm=input],.weave [data-rhythm=output]{fill:var(--ink)}
+.weave [data-rhythm=input] .pupil,.weave [data-rhythm=output] .pupil{fill:var(--paper)}
+.weave [data-rhythm=high-gamma]{fill:var(--lav)}
+.weave.dense [data-a]{stroke-width:.6;opacity:.42}
+.weave.dense .inh{stroke-width:.8;stroke-dasharray:2 2}
+.weave.dense [data-point]{stroke-width:1.1}
+.weave.dense .lit[data-a]{stroke-width:1.6;opacity:1}
+.weave.dense.focused [data-a]:not(.lit){opacity:.07}

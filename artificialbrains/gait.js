@@ -6,7 +6,8 @@
   if(!canvas)return
   const c=canvas.getContext('2d')
   const W=540,H=370
-  const lav='185,184,223',trace='#c5c3fb'
+  // Round 21: drawn on paper, not on ink. Dots stay lavender, the walker is ink, the rhythms violet.
+  const lav='185,184,223',ink='24,11,34',muted='93,84,108',trace='#7466c8'
   const thigh=40,shank=38,foot=12,torso=54,upper=29,fore=26,head=8
   const ground=214,hipX=392
   const period=1.2,w=2*Math.PI/period
@@ -59,7 +60,7 @@
     for(let y=9;y<H;y+=18)for(let x=9;x<W;x+=18){c.beginPath();c.arc(x,y,.95,0,7);c.fill()}
 
     // Ground with a measuring scale that slides back as the walker advances.
-    c.strokeStyle=`rgba(${lav},.45)`;c.lineWidth=1
+    c.strokeStyle=`rgba(${muted},.5)`;c.lineWidth=1
     line([[18,ground],[522,ground]])
     const shift=(t*speed)%18
     for(let x=hipX+126-shift;x>18;x-=18)if(x<522)line([[x,ground],[x,ground+5]])
@@ -79,10 +80,11 @@
     c.strokeStyle=c.fillStyle=trace;c.lineWidth=1.8
     curve(272,44,l=>l.a)
     curve(342,32,l=>l.bend)
-    c.setLineDash([2,5]);c.strokeStyle=`rgba(${lav},.4)`;c.lineWidth=1
+    c.setLineDash([2,5]);c.strokeStyle=`rgba(${muted},.45)`;c.lineWidth=1
     line([[hipX,ground+12],[hipX,352]])
     c.setLineDash([])
-    c.fillStyle=`rgba(${lav},.85)`;c.font='13px "Ubuntu Mono",monospace'
+    // On a phone the plate is drawn small: the labels never go under 11px on screen.
+    c.fillStyle=`rgb(${muted})`;c.font=Math.max(13,11*W/(canvas.clientWidth||W)).toFixed(1)+'px "Ubuntu Mono",monospace'
     c.fillText('hip',hipX+16,262);c.fillText('knee',hipX+16,318)
 
     // The plate: stamps every eighth of a stride. Each one leaves the walker
@@ -93,9 +95,9 @@
       const x=hipX-age*speed
       if(x<30)break
       const a=.62*Math.min(1,age/.32)**2*(1-age/keep)**1.6
-      if(a>.01)walker(x,w*at,`rgb(${lav})`,a,1.3,false)
+      if(a>.01)walker(x,w*at,`rgb(${ink})`,a*.8,1.3,false)
     }
-    walker(hipX,w*t,`rgb(${lav})`,1,2,true)
+    walker(hipX,w*t,`rgb(${ink})`,1,2,true)
   }
 
   function tick(now){
